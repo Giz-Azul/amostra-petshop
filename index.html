@@ -25,7 +25,7 @@ h1,h2,h3,p,dl,dd,figure,fieldset{margin:0;padding:0;border:0}h1,h2,h3,.bt,legend
 .w{max-width:1160px;margin:auto;padding-inline:max(20px,4vw)}.demo{background:var(--ink);color:#fff;font-size:14px;text-align:center;padding:8px 16px;line-height:1.35}
 .bt{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px 8px;background:var(--ink);color:#fff;border-radius:6px;text-decoration:none;font-size:20px;line-height:1.1;box-shadow:0 5px 0 #061a1e;transition:transform .1s,box-shadow .1s;text-align:center}.bt:active{transform:translateY(4px);box-shadow:0 1px 0 #061a1e}.b2{background:#fff;color:var(--ink);box-shadow:0 5px 0 #7fb5b2}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#topo{height:360vh;height:360svh;position:relative}#palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#ffdcb3}.bg{position:absolute;inset:0;opacity:0}#azulejo{inset:0 -60% 0 0;background:linear-gradient(#a5d6d3 2px,transparent 2px) 0 0/64px 64px,linear-gradient(90deg,#a5d6d3 2px,var(--az) 2px) 0 0/64px 64px}#limpo{background:var(--es)}
+#topo{height:620vh;height:620svh;position:relative}#palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#ffdcb3}.bg{position:absolute;inset:0;opacity:0}#azulejo{inset:0 -60% 0 0;background:linear-gradient(#a5d6d3 2px,transparent 2px) 0 0/64px 64px,linear-gradient(90deg,#a5d6d3 2px,var(--az) 2px) 0 0/64px 64px}#limpo{background:var(--es)}
 #cena{position:absolute;left:0;bottom:0;width:100%;height:100%;overflow:visible}.k-dog .ct,.k-cat .dg{display:none}
 #falas{position:absolute;inset:0;pointer-events:none}#palco .demo{position:absolute;inset:0 0 auto;z-index:3;padding:6px 10px;font-size:13px}#marca{position:absolute;z-index:2;top:38px;left:0;right:0;text-align:center;font:800 19px/1.2 Grandstander,sans-serif;color:#a3231a}.f .est{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700}.est svg{width:20px;margin-top:-3px}#fserv{scroll-margin-top:24px}.f{position:absolute;left:20px;right:20px;top:70px;text-align:center;opacity:0}.f p{font-size:18px;margin-top:8px;line-height:1.3}.f h1,.f h2{font-size:clamp(34px,10vw,46px)}
 #pe{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:8px}#dica{display:flex;gap:8px;align-items:center;font-weight:700;font-size:16px}#dica svg{width:15px;animation:d 1.2s infinite alternate}@keyframes d{to{transform:translateY(5px)}}
@@ -230,7 +230,8 @@ const gotas=[...Array(40)].map((_,i)=>{const e=document.createElementNS(N,'line'
 const pool=[...Array(20)].map(()=>{const e=document.createElementNS(N,'circle');e.setAttribute('fill','#fff');e.setAttribute('stroke','#8fc9d6');e.setAttribute('stroke-width','2');e.style.display='none';q('#pingos').append(e);return{e,t:9}});let pi=0;
 const solta=(x,y,n,f)=>{for(let i=0;i<n;i++){const o=pool[pi++%20];o.t=0;o.x=x;o.y=y;o.vx=(Math.random()-.5)*330;o.vy=-90-Math.random()*230;o.r=5+Math.random()*10;o.e.setAttribute('fill',f||'#fff');o.e.style.display=''}};
 const janela=[[-1,.14],[.215,.44],[.52,.635],[.73,.885],[.915,2]];
-let p=0,alvo=0,hit=false,tap=0,taps=0,vis=true,ult=0,raf=0;
+// RITMO: quanto da animação passa por segundo, no máximo (0.09 = banho inteiro em uns 11 s)
+const RITMO=.09;let vel=0,p=0,alvo=0,hit=false,tap=0,taps=0,vis=true,ult=0,raf=0;
 const pinta=(t,dt)=>{
  // cenário
  const ban=sg(p,.43,.5),fim=sg(p,.9,.95),tubIn=io(sg(p,.4,.48)),tubOut=io(sg(p,.63,.73)),pan=tubIn+tubOut;
@@ -266,7 +267,7 @@ const pinta=(t,dt)=>{
  dica.style.visibility=p<.12?'inherit':'hidden';
  pool.forEach(o=>{if(o.t>1){if(o.e.style.display!=='none')o.e.style.display='none';return}o.t+=dt*1.5;o.x+=o.vx*dt;o.vy+=520*dt;o.y+=o.vy*dt;o.e.setAttribute('cx',o.x);o.e.setAttribute('cy',o.y);o.e.setAttribute('r',o.r*(1-Math.max(0,o.t-.5)*1.8<0?0:1-Math.max(0,o.t-.5)*1.8))});tap=Math.min(1,tap+dt*4)};
 const le=()=>{const r=topo.getBoundingClientRect();alvo=cl(-r.top/(r.height-palco.offsetHeight))};
-const loop=t=>{raf=0;const dt=Math.min(.05,(t-ult)/1000||0);ult=t;p+=(alvo-p)*(1-Math.exp(-dt*13));if(Math.abs(alvo-p)<.0004)p=alvo;pinta(t,dt);if(vis&&!document.hidden)raf=requestAnimationFrame(loop)};
+const loop=t=>{raf=0;const dt=Math.min(.05,(t-ult)/1000||0);ult=t;const quer=Math.max(-RITMO*2.5,Math.min(RITMO,(alvo-p)*3));vel+=(quer-vel)*(1-Math.exp(-dt*12));p=cl(p+vel*dt);if(Math.abs(alvo-p)<.0004&&Math.abs(vel)<.002){p=alvo;vel=0}pinta(t,dt);if(vis&&!document.hidden)raf=requestAnimationFrame(loop)};
 if(calm){document.documentElement.classList.add('rm');p=1;pinta(2000,0)}else{le();p=alvo;addEventListener('scroll',le,{passive:true});addEventListener('resize',le);new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!raf){ult=performance.now();raf=requestAnimationFrame(loop)}}).observe(palco);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vis&&!raf){ult=performance.now();raf=requestAnimationFrame(loop)}});raf=requestAnimationFrame(loop)}
 $('#toque').addEventListener('click',e=>{if(calm)return;const m=S.getScreenCTM(),x=e.detail?(e.clientX-m.e)/m.a:200,y=e.detail?(e.clientY-m.f)/m.d:330;tap=0;if(p>.42&&p<.76)taps=Math.min(14,taps+1);solta(x,y,9,p>.9||p<.22?'#ffc83d':'#fff');navigator.vibrate?.(12)});
 // bolhas da nota
